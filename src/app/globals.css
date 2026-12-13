@@ -1,7 +1,108 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f7f5f0;
+  --bg-glow: #f1e6cc;
+  --surface: #ffffff;
+  --surface-2: #f4f1ea;
+  --border: #e6dfd1;
+  --text: #1b1916;
+  --muted: #6f685d;
+  --gold: #a87a1f;
+  --gold-soft: #f3e6c6;
+  --silver: #6b7280;
+  --silver-soft: #e8eaee;
+  --up: #15803d;
+  --down: #c2410c;
+  --ring: #a87a1f;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0c0b09;
+  --bg-glow: #2a2112;
+  --surface: #15130f;
+  --surface-2: #1d1a15;
+  --border: #2c2820;
+  --text: #f4efe4;
+  --muted: #a49c8c;
+  --gold: #e0b354;
+  --gold-soft: #3a2e17;
+  --silver: #b9bec7;
+  --silver-soft: #2a2c30;
+  --up: #4ade80;
+  --down: #fb7a52;
+  --ring: #e0b354;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-silver: var(--silver);
+  --color-silver-soft: var(--silver-soft);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html {
+  background: var(--bg);
+}
+
 body {
-  background: #fafaf9;
-  color: #1c1917;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background:
+    radial-gradient(1200px 500px at 15% -10%, var(--bg-glow), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@keyframes shimmer {
+  from { background-position: -400px 0; }
+  to { background-position: 400px 0; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 0%, var(--border) 50%, var(--surface-2) 100%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 8px;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.fade-up {
+  animation: fade-up 0.35s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
