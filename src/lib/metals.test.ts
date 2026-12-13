@@ -8,7 +8,7 @@ import {
   premium,
   typicalPremium,
 } from "./metals";
-import { formatMoney, formatNumber, formatPercent, formatSignedMoney } from "./format";
+import { formatMoney, formatNumber, formatPercent, formatSignedMoney, parseAmount } from "./format";
 
 describe("metal math", () => {
   it("values one ounce at the ounce price", () => {
@@ -63,5 +63,26 @@ describe("formatting", () => {
     expect(formatMoney(41.2)).toBe("41,20 €");
     expect(formatSignedMoney(-1449)).toBe("−1.449 €");
     expect(formatPercent(72.44)).toBe("+72,4 %");
+  });
+});
+
+describe("parseAmount", () => {
+  it.each([
+    ["1880.50", 1880.5],
+    ["1880,50", 1880.5],
+    ["1.880,50", 1880.5],
+    ["1,880.50", 1880.5],
+    ["1.880", 1880],
+    ["12.345.678", 12345678],
+    ["3449", 3449],
+    ["0.5", 0.5],
+    ["1 880 €", 1880],
+  ])("parses %s", (input, expected) => {
+    expect(parseAmount(input)).toBeCloseTo(expected, 6);
+  });
+
+  it("rejects garbage", () => {
+    expect(parseAmount("abc")).toBeNaN();
+    expect(parseAmount("")).toBeNaN();
   });
 });

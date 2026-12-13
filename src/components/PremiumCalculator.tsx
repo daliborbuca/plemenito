@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatMoney, formatNumber, formatPercent } from "@/lib/format";
+import { formatMoney, formatNumber, formatPercent, parseAmount } from "@/lib/format";
 import {
   PRODUCTS,
   judgePremium,
@@ -23,7 +23,7 @@ export default function PremiumCalculator({ eurPerOz }: { eurPerOz: Record<Metal
   const [raw, setRaw] = useState("");
   const product = PRODUCTS.find((p) => p.id === productId)!;
   const intrinsic = metalValue(product.grams, eurPerOz[product.metal]);
-  const price = Number(raw.replace(/\./g, "").replace(",", "."));
+  const price = parseAmount(raw);
   const hasPrice = raw.trim() !== "" && Number.isFinite(price) && price > 0;
   const invalid = raw.trim() !== "" && !hasPrice;
   const p = premium(price, intrinsic);

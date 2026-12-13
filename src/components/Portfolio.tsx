@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatMoney, formatNumber, formatPercent, formatSignedMoney } from "@/lib/format";
+import { formatMoney, formatNumber, formatPercent, formatSignedMoney, parseAmount } from "@/lib/format";
 import { PRODUCTS, metalValue, portfolioSummary, type Metal } from "@/lib/metals";
 import type { Holding, NewHolding } from "./useHoldings";
 import { Button, Card, CardTitle, Skeleton, inputClass, labelClass } from "./ui";
@@ -20,11 +20,6 @@ type Props = {
   onMigrate: () => void;
   onDismissMigrate: () => void;
 };
-
-function parseAmount(raw: string) {
-  const n = Number(raw.replace(/\./g, "").replace(",", "."));
-  return Number.isFinite(n) ? n : NaN;
-}
 
 function Donut({ gold, silver }: { gold: number; silver: number }) {
   const total = gold + silver;
