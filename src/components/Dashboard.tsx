@@ -252,17 +252,31 @@ function AuthBox({ session }: { session: Session | null }) {
         Prijava
       </Button>
       {open && (
-        <form onSubmit={send} role="dialog" aria-label="Prijava z e-pošto" className="fade-up absolute right-0 z-20 mt-2 w-80 rounded-2xl border border-line bg-surface p-5 shadow-xl">
-          <p className="text-sm font-medium text-ink">Prijava brez gesla</p>
+        <>
+        <div className="fixed inset-0 z-20 bg-black/40 sm:bg-transparent" onClick={() => setOpen(false)} aria-hidden />
+        <form
+          onSubmit={send}
+          role="dialog"
+          aria-label="Prijava z e-pošto"
+          onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+          className="fade-up fixed inset-x-4 top-36 z-30 rounded-2xl border border-line bg-surface p-5 shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-sm font-medium text-ink">Prijava brez gesla</p>
+            <button type="button" onClick={() => setOpen(false)} className="-mr-1 -mt-1 rounded-lg p-1 text-muted hover:text-ink" aria-label="Zapri">
+              ✕
+            </button>
+          </div>
           <p className="mt-1 text-xs text-muted">Pošljemo vam povezavo. Portfelj bo shranjen v oblaku in dostopen na vseh napravah.</p>
           <label htmlFor="auth-email" className="sr-only">E-pošta</label>
-          <input id="auth-email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ime@primer.si" className={`${inputClass} mt-3`} />
+          <input id="auth-email" type="email" required autoFocus autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ime@primer.si" className={`${inputClass} mt-3`} />
           <Button type="submit" className="mt-2 w-full" disabled={state === "sending"}>
             {state === "sending" ? "Pošiljam …" : "Pošlji povezavo"}
           </Button>
           {state === "sent" && <p className="mt-2 text-xs text-up">Preverite e-pošto in kliknite povezavo.</p>}
           {state === "error" && <p className="mt-2 text-xs text-down">Pošiljanje ni uspelo. Poskusite znova.</p>}
         </form>
+        </>
       )}
     </div>
   );
