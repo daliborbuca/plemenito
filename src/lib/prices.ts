@@ -1,6 +1,7 @@
-export const GRAMS_PER_OUNCE = 31.1034768;
+import type { Metal } from "./metals";
 
-export type Metal = "XAU" | "XAG";
+export type { Metal };
+export { GRAMS_PER_OUNCE } from "./metals";
 
 export type Prices = {
   /** Spot price per troy ounce in USD */
@@ -19,10 +20,14 @@ const FALLBACK: Prices = {
   source: "fallback",
 };
 
-async function fetchMetal(symbol: Metal): Promise<{ price: number; updatedAt?: string }> {
-  const res = await fetch(`https://api.gold-api.com/price/${symbol}`, {
-    next: { revalidate: 300 },
-  });
+type FetchOpts = { fresh?: boolean };
+
+function cacheOpts(o: FetchOpts | undefined, seconds: number): RequestInit {
+  return o?.fresh ? { cache: "no-store" } : { next: { revalidate: seconds } };
+}
+
+async function fetchMetal(symbol: Metal, o?: FetchOpts): Promise<{ price: number; updatedAt?: string }> {
+  const res = await fetch(`https://api.gold-api.com/price/${symbol}`, cacheOpts(o, 300));
   if (!res.ok) throw new Error(`gold-api ${symbol}: ${res.status}`);
   const data = await res.json();
   const price = Number(data?.price);
@@ -30,10 +35,8 @@ async function fetchMetal(symbol: Metal): Promise<{ price: number; updatedAt?: s
   return { price, updatedAt: data?.updatedAt };
 }
 
-async function fetchUsdToEur(): Promise<number> {
-  const res = await fetch("https://api.frankfurter.dev/v1/latest?from=USD&to=EUR", {
-    next: { revalidate: 3600 },
-  });
+async function fetchUsdToEur(o?: FetchOpts): Promise<number> {
+  const res = await fetch("https://api.frankfurter.dev/v1/latest?from=USD&to=EUR", cacheOpts(o, 3600));
   if (!res.ok) throw new Error(`frankfurter: ${res.status}`);
   const data = await res.json();
   const rate = Number(data?.rates?.EUR);
@@ -41,12 +44,12 @@ async function fetchUsdToEur(): Promise<number> {
   return rate;
 }
 
-export async function getPrices(): Promise<Prices> {
+export async function getPrices(o?: FetchOpts): Promise<Prices> {
   try {
     const [gold, silver, usdToEur] = await Promise.all([
-      fetchMetal("XAU"),
-      fetchMetal("XAG"),
-      fetchUsdToEur(),
+      fetchMetal("XAU", o),
+      fetchMetal("XAG", o),
+      fetchUsdToEur(o),
     ]);
     return {
       usdPerOz: { XAU: gold.price, XAG: silver.price },
