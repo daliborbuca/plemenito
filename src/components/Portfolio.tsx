@@ -148,8 +148,10 @@ export default function Portfolio(p: Props) {
     setDate("");
   }
 
+  const showMobileBar = !p.loading && p.holdings.length > 0;
+
   return (
-    <Card className="fade-up">
+    <Card id="portfelj" className="fade-up">
       <CardTitle hint={p.signedIn ? "☁ Shranjeno v oblaku" : "Shranjeno v tem brskalniku"}>Moj portfelj</CardTitle>
 
       {p.migrateCount > 0 && (
@@ -169,29 +171,56 @@ export default function Portfolio(p: Props) {
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
-        <dl className="grid grid-cols-3 gap-2">
-          {[
-            { k: "Vrednost danes", v: formatMoney(s.value) },
-            { k: "Nakupna cena", v: formatMoney(s.cost) },
-            {
-              k: "Dobiček / izguba",
-              v: formatSignedMoney(s.diff),
-              sub: s.cost > 0 ? formatPercent(s.diffPct) : undefined,
-              tone: s.diff >= 0 ? "text-up" : "text-down",
-            },
-          ].map((x) => (
-            <div key={x.k} className="rounded-xl bg-surface-2 px-3 py-3">
-              <dt className="text-[11px] uppercase tracking-wide text-muted">{x.k}</dt>
-              <dd className={`num mt-1 text-base font-semibold ${x.tone ?? "text-ink"}`}>
-                {p.loading ? <Skeleton className="h-5 w-20" /> : x.v}
-              </dd>
-              {x.sub && !p.loading && <dd className={`num text-xs ${x.tone}`}>{x.sub}</dd>}
-            </div>
-          ))}
-        </dl>
-        <Donut gold={s.byMetal.XAU} silver={s.byMetal.XAG} />
+      {/* Sticky on mobile so totals stay in view while scrolling the holdings list. */}
+      <div className="sticky top-0 z-10 -mx-5 mb-4 border-b border-line bg-surface/95 px-5 py-3 backdrop-blur-md sm:static sm:mx-0 sm:mb-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+        <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
+          <dl className="grid grid-cols-3 gap-2">
+            {[
+              { k: "Vrednost danes", v: formatMoney(s.value) },
+              { k: "Nakupna cena", v: formatMoney(s.cost) },
+              {
+                k: "Dobiček / izguba",
+                v: formatSignedMoney(s.diff),
+                sub: s.cost > 0 ? formatPercent(s.diffPct) : undefined,
+                tone: s.diff >= 0 ? "text-up" : "text-down",
+              },
+            ].map((x) => (
+              <div key={x.k} className="rounded-xl bg-surface-2 px-3 py-3">
+                <dt className="text-[11px] uppercase tracking-wide text-muted">{x.k}</dt>
+                <dd className={`num mt-1 text-base font-semibold ${x.tone ?? "text-ink"}`}>
+                  {p.loading ? <Skeleton className="h-5 w-20" /> : x.v}
+                </dd>
+                {x.sub && !p.loading && <dd className={`num text-xs ${x.tone}`}>{x.sub}</dd>}
+              </div>
+            ))}
+          </dl>
+          <Donut gold={s.byMetal.XAU} silver={s.byMetal.XAG} />
+        </div>
       </div>
+
+      {showMobileBar && (
+        <aside
+          aria-label="Povzetek portfelja"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-md lg:hidden"
+          style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+        >
+          <div className="mx-auto flex max-w-6xl items-end justify-between gap-4">
+            <div>
+              <p className="text-[11px] uppercase tracking-wide text-muted">Vrednost</p>
+              <p className="num text-lg font-semibold text-ink">{formatMoney(s.value)}</p>
+            </div>
+            <div className="text-right">
+              <p className="text-[11px] uppercase tracking-wide text-muted">Dobiček / izguba</p>
+              <p className={`num text-lg font-semibold ${s.diff >= 0 ? "text-up" : "text-down"}`}>
+                {formatSignedMoney(s.diff)}
+                {s.cost > 0 && (
+                  <span className="ml-1.5 text-sm font-medium">{formatPercent(s.diffPct)}</span>
+                )}
+              </p>
+            </div>
+          </div>
+        </aside>
+      )}
 
       <form onSubmit={submit} className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-[1.6fr_70px_1fr_1fr_auto]" noValidate>
         <div className="col-span-2 sm:col-span-1">

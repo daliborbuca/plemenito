@@ -78,7 +78,7 @@ export default function Dashboard({
   const updated = new Date(prices.updatedAt);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
+    <div className={`mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10 ${holdings.items.length ? "pb-28 lg:pb-16" : "pb-16"}`}>
       <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-[#f5d27a] to-[#a87a1f] text-lg font-bold text-[#2a1d05] shadow-sm" aria-hidden>
